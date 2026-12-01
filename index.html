@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Финансовая модель игры</title>
+<style>
+:root{
+  --bg:#f4f2ec; --card:#ffffff; --ink:#1b1c1f; --mute:#64666d; --line:#e4e1d8;
+  --acc:#22684a; --acc-soft:#e3f0e9; --warn:#a85a14; --warn-soft:#fbeedd; --bad:#a03636; --bad-soft:#f8e4e2;
+  --c1:#2f5d8a; --c2:#22684a; --c3:#c08a1e; --c4:#7a5aa6; --c5:#8a8d94;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121417; --card:#1c1f24; --ink:#eef0f2; --mute:#a0a4ac; --line:#2c3037;
+    --acc:#5fc296; --acc-soft:#1d3329; --warn:#e3a05a; --warn-soft:#3a2b19; --bad:#e58a8a; --bad-soft:#3a2020;
+    --c1:#6fa3d6; --c2:#5fc296; --c3:#e0b455; --c4:#b39ad8; --c5:#9a9da5;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:32px;line-height:1.15;margin:8px 0 6px;letter-spacing:-.01em}
+h2{font-size:25px;line-height:1.2;margin:44px 0 12px;letter-spacing:-.01em}
+h3{font-size:20px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--mute);font-size:16px;margin-bottom:18px}
+.lead{font-size:20px;line-height:1.45}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 14px}
+.tile b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.tile span{display:block;color:var(--mute);font-size:16px;line-height:1.3;margin-top:6px}
+.tile.hl{background:var(--acc-soft);border-color:transparent}
+.tile.hl b{color:var(--acc)}
+ul{margin:0;padding-left:22px}
+li{margin:0 0 8px}
+.bar{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%}
+.legend{list-style:none;padding:0;margin:0}
+.legend li{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line);margin:0}
+.legend li:first-child{border-top:0}
+.dot{flex:0 0 14px;height:14px;border-radius:4px;margin-top:6px}
+.legend .t{flex:1}
+.legend .t small{display:block;color:var(--mute);font-size:15px;line-height:1.35}
+.legend .v{font-weight:700;white-space:nowrap;text-align:right}
+.legend .v small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.legend li.sum{border-top:2px solid var(--ink)}
+.legend li.sum .t,.legend li.sum .v{font-weight:700;font-size:20px}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0;padding-top:0}
+.step:last-child{padding-bottom:0}
+.step .n{flex:0 0 92px;font-weight:700;line-height:1.25}
+.step .n small{display:block;color:var(--mute);font-weight:400;font-size:15px;margin-top:4px}
+.step .d{flex:1}
+.chip{display:inline-block;border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700;margin-bottom:10px}
+.chip.g{background:var(--acc-soft);color:var(--acc)}
+.chip.b{background:var(--bad-soft);color:var(--bad)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.kv span{color:var(--mute)}
+.kv b{text-align:right}
+.res{margin-top:14px;border-radius:14px;padding:14px 16px}
+.res.g{background:var(--acc-soft)}
+.res.b{background:var(--bad-soft)}
+.res b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.res.g b{color:var(--acc)}
+.res.b b{color:var(--bad)}
+.res span{display:block;font-size:17px;line-height:1.35;margin-top:6px}
+.note{color:var(--mute);font-size:16px;line-height:1.45}
+.rung{padding:16px 0;border-top:1px solid var(--line)}
+.rung:first-child{border-top:0;padding-top:0}
+.rung:last-child{padding-bottom:0}
+.rung b.big{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.rung .w{font-weight:700;margin:4px 0 2px}
+footer{margin-top:40px;color:var(--mute);font-size:15px;line-height:1.5}
+footer p{margin-bottom:10px}
+@media (min-width:560px){
+  .tiles.three{grid-template-columns:1fr 1fr 1fr}
+  h1{font-size:38px}
+}
+</style>
+</head>
+<body>
+<main>
+
+<p class="sub">Черновик для обсуждения · 1 декабря 2026</p>
+<h1>Финансовая модель игры</h1>
+<p class="sub">Маленькая ММО для ПК на собственном движке</p>
+
+<p class="lead">Чтобы выпустить игру, нужно около <b>$105 тыс.</b> и год работы на полный день. Вложение возвращается из выручки игры с 30 % годовых.</p>
+
+<div class="tiles">
+  <div class="tile hl"><b>$105 тыс.</b><span>нужно до выхода игры</span></div>
+  <div class="tile"><b>12 месяцев</b><span>срок до выхода</span></div>
+  <div class="tile"><b>$8,70</b><span>приносит один подписчик в месяц</span></div>
+  <div class="tile"><b>1 800</b><span>подписчиков возвращают вложение за три года</span></div>
+</div>
+
+<h2>Что уже сделано</h2>
+<div class="card">
+  <p>За три с половиной месяца, по вечерам и выходным:</p>
+  <ul>
+    <li>собственный движок на Rust: картинка, свет и тени, рельеф, звук — 189 тысяч строк кода;</li>
+    <li>сервер и сеть: игроки в одном мире, проверено на 200 ботах;</li>
+    <li>аккаунты и сохранение персонажа;</li>
+    <li>бой со скилами, удары по площади, автобой;</li>
+    <li>золото с монстров, инвентарь, усиление предметов;</li>
+    <li>мир-остров с поселением;</li>
+    <li>сборки для Windows и macOS, тестовый сервер в сети.</li>
+  </ul>
+  <p class="note" style="margin-top:12px">Сейчас в работе охота на острове — первая петля роста персонажа.</p>
+</div>
+
+<h2>Куда уйдут деньги</h2>
+<div class="card">
+  <div class="bar" aria-hidden="true">
+    <i style="width:44%;background:var(--c1)"></i>
+    <i style="width:24%;background:var(--c2)"></i>
+    <i style="width:17%;background:var(--c3)"></i>
+    <i style="width:8%;background:var(--c4)"></i>
+    <i style="width:7%;background:var(--c5)"></i>
+  </div>
+  <ul class="legend">
+    <li><span class="dot" style="background:var(--c1)"></span>
+      <span class="t">Жизнь разработчика<small>$3 500 в месяц и запас на налоги</small></span>
+      <span class="v">$46,2 тыс.<small>44 %</small></span></li>
+    <li><span class="dot" style="background:var(--c2)"></span>
+      <span class="t">Наполнение игры<small>монстры, оружие, броня, анимации, звук — подрядчики и готовые наборы</small></span>
+      <span class="v">$25,3 тыс.<small>24 %</small></span></li>
+    <li><span class="dot" style="background:var(--c3)"></span>
+      <span class="t">Продвижение и сообщество<small>ролик, стримеры, реклама страницы в Steam</small></span>
+      <span class="v">$17,8 тыс.<small>17 %</small></span></li>
+    <li><span class="dot" style="background:var(--c4)"></span>
+      <span class="t">Инструменты и серверы<small>нейросети, программы, бухгалтерия</small></span>
+      <span class="v">$8,3 тыс.<small>8 %</small></span></li>
+    <li><span class="dot" style="background:var(--c5)"></span>
+      <span class="t">Оформление и запас<small>компания, документы, непредвиденное</small></span>
+      <span class="v">$7,3 тыс.<small>7 %</small></span></li>
+  </ul>
+</div>
+<p class="note">В штат никого не берём. Художник по моделям, аниматор и человек на сообщество работают по задачам: сделал четыре модели — получил оплату.</p>
+
+<h2>Сколько нужно</h2>
+<div class="tiles three">
+  <div class="tile"><b>$90 тыс.</b><span>выход на 9-м месяце</span></div>
+  <div class="tile hl"><b>$105 тыс.</b><span>выход на 12-м месяце</span></div>
+  <div class="tile"><b>$122 тыс.</b><span>выход на 12-м месяце и запас на три месяца после</span></div>
+</div>
+<p class="note">При $100 тыс. выход приходится на 11-й месяц.</p>
+
+<h2>План на год</h2>
+<div class="card">
+  <div class="step"><div class="n">Месяцы 1–3<small>потрачено $21 тыс.</small></div>
+    <div class="d">Охота, арена, улучшение вещей. Страница игры в Steam. Оформление компании.</div></div>
+  <div class="step"><div class="n">Месяцы 4–6<small>потрачено $49 тыс.</small></div>
+    <div class="d">Первая закрытая проба с живыми игроками. Соло-данж и квесты. Первые монстры от подрядчиков.</div></div>
+  <div class="step"><div class="n">Месяцы 7–9<small>потрачено $79 тыс.</small></div>
+    <div class="d">Вторая зона. Демо на фестивале Steam. Реклама страницы игры.</div></div>
+  <div class="step"><div class="n">Месяцы 10–12<small>потрачено $105 тыс.</small></div>
+    <div class="d">Премиум, боевой пропуск, магазин. Открытая проба. Стримеры. Выход.</div></div>
+</div>
+
+<h2>Как игра зарабатывает</h2>
+<div class="card">
+  <h3>Проба бесплатно, дальше — премиум</h3>
+  <p>До 10 уровня игра бесплатна: человек успевает понять, нравится ли она ему. Дальше без премиума играть тяжело, поэтому тот, кому игра понравилась, берёт премиум-аккаунт. В расчёте — 9 из 10 оставшихся.</p>
+</div>
+<div class="card">
+  <h3>Один подписчик в месяц</h3>
+  <ul class="legend">
+    <li><span class="dot" style="background:var(--c1)"></span>
+      <span class="t">Премиум-аккаунт<small>$5–7 в месяц</small></span>
+      <span class="v">$6,00</span></li>
+    <li><span class="dot" style="background:var(--c3)"></span>
+      <span class="t">Боевой пропуск<small>$8 за сезон в два месяца, берут трое из десяти</small></span>
+      <span class="v">$1,20</span></li>
+    <li><span class="dot" style="background:var(--c4)"></span>
+      <span class="t">Сундуки и магазин<small>покупает каждый десятый, около $15 в месяц</small></span>
+      <span class="v">$1,50</span></li>
+    <li class="sum"><span class="t">Итого</span><span class="v">$8,70</span></li>
+  </ul>
+</div>
+<p class="note">После доли Steam, платёжных сервисов и налогов до счёта доходит 63 цента с каждого доллара.</p>
+
+<h2>Три сценария</h2>
+<p class="note">Сценарий задают два числа: сколько игроков пришло и какая часть осталась после пробы.</p>
+
+<div class="card">
+  <span class="chip b">Слабый</span>
+  <p>Игра не нашла своих игроков.</p>
+  <div class="kv"><span>Пришло игроков за год</span><b>4,7 тыс.</b></div>
+  <div class="kv"><span>Остаётся и берёт премиум</span><b>каждый 22-й</b></div>
+  <div class="kv"><span>Подписчиков через год</span><b>25</b></div>
+  <div class="kv"><span>Выручка за первый год</span><b>$3,9 тыс.</b></div>
+  <div class="res b"><b>$0</b><span>Вложение не возвращается.</span></div>
+</div>
+
+<div class="card">
+  <span class="chip g">Устойчивый</span>
+  <p>У игры появилось постоянное ядро игроков.</p>
+  <div class="kv"><span>Пришло игроков за год</span><b>62 тыс.</b></div>
+  <div class="kv"><span>Остаётся и берёт премиум</span><b>каждый 11-й</b></div>
+  <div class="kv"><span>Подписчиков на старте</span><b>3,0 тыс.</b></div>
+  <div class="kv"><span>Подписчиков через год</span><b>1,8 тыс.</b></div>
+  <div class="kv"><span>Подписчиков через три года</span><b>1,6 тыс.</b></div>
+  <div class="kv"><span>Выручка за первый год</span><b>$234 тыс.</b></div>
+  <div class="kv"><span>Доходит до счёта</span><b>$148 тыс.</b></div>
+  <div class="res g"><b>$137 тыс. за 34 месяца</b><span>Инвестор получает вложенные $100 тыс. и $37 тыс. процентов. Из них $71 тыс. — в первый год после выхода.</span></div>
+</div>
+
+<div class="card">
+  <span class="chip g">Сильный</span>
+  <p>Удачный запуск: игру заметили.</p>
+  <div class="kv"><span>Пришло игроков за год</span><b>94 тыс.</b></div>
+  <div class="kv"><span>Остаётся и берёт премиум</span><b>каждый 7-й</b></div>
+  <div class="kv"><span>Подписчиков на старте</span><b>6,8 тыс.</b></div>
+  <div class="kv"><span>Подписчиков через год</span><b>5,1 тыс.</b></div>
+  <div class="kv"><span>Подписчиков через три года</span><b>4,5 тыс.</b></div>
+  <div class="kv"><span>Выручка за первый год</span><b>$797 тыс.</b></div>
+  <div class="kv"><span>Доходит до счёта</span><b>$502 тыс.</b></div>
+  <div class="res g"><b>$105 тыс. за 3 месяца</b><span>Инвестор получает вложенное с процентами на третий месяц после выхода.</span></div>
+</div>
+<p class="note">Для масштаба: у Wurm Online около 4,5 тыс. премиум-аккаунтов; Monsters &amp; Memories собрала около 31 тыс. подписчиков в первый месяц.</p>
+
+<h2>Сколько нужно подписчиков</h2>
+<div class="card">
+  <div class="rung"><b class="big">1 050</b><div class="w">Проект кормит себя</div>
+    <div class="note">$9,2 тыс. выручки в месяц</div></div>
+  <div class="rung"><b class="big">1 800</b><div class="w">Вложение возвращено за три года</div>
+    <div class="note">$15,6 тыс. выручки в месяц</div></div>
+  <div class="rung"><b class="big">2 050</b><div class="w">Вложение возвращено за два года</div>
+    <div class="note">$17,8 тыс. выручки в месяц</div></div>
+  <div class="rung"><b class="big">2 800</b><div class="w">Вложение возвращено за год</div>
+    <div class="note">$24,5 тыс. выручки в месяц</div></div>
+</div>
+<p class="note">Расходы проекта после выхода — $5,8 тыс. в месяц: жизнь разработчика, серверы, инструменты, подрядчики.</p>
+
+<h2>Условия для инвестора</h2>
+<div class="card">
+  <ul>
+    <li><b>Вложение:</b> $80–100 тыс.</li>
+    <li><b>Если игра зарабатывает:</b> возвращается вложенное и 30 % годовых. Проценты считаются со дня выхода игры на ещё не возвращённую часть.</li>
+    <li><b>Из чего возврат:</b> всё, что осталось после расходов проекта и $3 500 в месяц на жизнь разработчика.</li>
+    <li><b>Если игра не зарабатывает:</b> вложение не возвращается.</li>
+  </ul>
+</div>
+
+<h2>Что измеряем по дороге</h2>
+<p class="note">Оба числа сценария видны задолго до выхода.</p>
+<div class="card">
+  <div class="step"><div class="n">4-й месяц<small>потрачено $30 тыс.</small></div>
+    <div class="d">Страница в Steam открыта. Закрытая проба на 50–100 человек: смотрим, какая часть доходит до 10 уровня и хочет играть дальше.</div></div>
+  <div class="step"><div class="n">8-й месяц<small>потрачено $69 тыс.</small></div>
+    <div class="d">Демо на фестивале Steam. Предзаказ премиума на своём сайте: смотрим, какая часть его берёт.</div></div>
+  <div class="step"><div class="n">Выход<small>потрачено $105 тыс.</small></div>
+    <div class="d">33 тыс. игроков за первый месяц — устойчивый сценарий. 50 тыс. — сильный.</div></div>
+</div>
+
+<footer>
+  <p><b>Как посчитано.</b> Новые игроки приходят каждый месяц; часть остаётся после пробы и берёт премиум; каждый месяц часть подписчиков продлевает. Продлевают: в слабом сценарии 70 %, в устойчивом 85 %, в сильном 88 %. С подписчика в месяц: $6,05, $8,70 и $11,60.</p>
+  <p><b>Откуда цены.</b> Подрядчики: RocketBrush, Pixune, InGame Job. Серверы: Hetzner, OVH. Комиссии: Steam, Paddle, Xsolla. Число подписчиков других игр: отчёт Game Chest Group и заявление студии Monsters &amp; Memories.</p>
+</footer>
+
+</main>
+</body>
+</html>
